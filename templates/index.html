@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatBot</title>
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: linear-gradient(135deg, #f0f4f8, #dce3eb); /* light bluish-gray gradient */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+.chat-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 80%;
+    max-width: 600px;
+    height: 70%;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+    overflow: hidden;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0a192f; /* Dark Navy Blue */
+    color: #fff;
+    padding: 14px 22px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.header button {
+    background: #3d5a80; /* Medium Blue */
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.header button:hover { background: #1e3a5f; }
+
+.chat-container {
+    flex: 1;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    background: #f8fafd; /* very light blue-gray */
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+}
+
+.message {
+    max-width: 70%;
+    padding: 12px 16px;
+    margin: 6px 0;
+    border-radius: 18px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    font-size: 15px;
+}
+
+.user-message {
+    background: #1e3a5f; /* Navy */
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 0;
+}
+
+.bot-message {
+    background: #c5d8e9; /* Soft Blue-Gray */
+    color: #0a192f;
+    align-self: flex-start;
+    border-bottom-left-radius: 0;
+}
+
+.input-container {
+    display: flex;
+    padding: 12px 16px;
+    background: #eef3f9;
+    border-top: 1px solid #ddd;
+}
+
+.input-container input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-container input:focus {
+    border-color: #3d5a80;
+    box-shadow: 0 0 6px rgba(61,90,128,0.6);
+}
+
+.input-container button {
+    margin-left: 10px;
+    padding: 12px 20px;
+    background: #0a192f; /* Dark Navy */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.input-container button:hover { background: #112d4e; }
+</style>
+</head>
+<body>
+
+<div class="chat-wrapper">
+    <div class="header">
+        <div>ChatBot</div>
+        <button onclick="newChat()">New Chat</button>
+    </div>
+
+```
+<div class="chat-container" id="chatContainer">
+    <div class="bot-message message">Hello! I am your chatbot. Ask me anything.</div>
+</div>
+
+<div class="input-container">
+    <input type="text" id="userInput" placeholder="Type your message...">
+    <button onclick="sendMessage()">Send</button>
+</div>
+```
+
+</div>
+
+<script>
+const chatContainer = document.getElementById('chatContainer');
+const userInput = document.getElementById('userInput');
+
+function addMessage(text, className){
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'message ' + className;
+    msgDiv.textContent = text;
+    chatContainer.appendChild(msgDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function sendMessage(){
+    const userText = userInput.value.trim();
+    if(!userText) return;
+    addMessage(userText, 'user-message');
+    userInput.value = '';
+
+    fetch('/get_reply', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: userText})
+    })
+    .then(response => response.json())
+    .then(data => addMessage(data.reply, 'bot-message'))
+    .catch(err => addMessage("Error: Could not get reply.", 'bot-message'));
+}
+
+function newChat(){
+    chatContainer.innerHTML = '';
+    addMessage("Hello! I am your chatbot. Ask me anything.", 'bot-message');
+}
+
+userInput.addEventListener("keypress", function(e){
+    if(e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
